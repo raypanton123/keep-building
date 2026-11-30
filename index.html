@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="robots" content="noindex">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Keep Building</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: simple and calm on pure black. White text, grey for secondary, one soft green for progress and ticks only.
+   Goal index left, open goal right; stacks on phones. Single dark look on purpose. */
+:root{
+  --bg:#000000; --surface:#0E0E0E; --line:#262626; --line-strong:#3A3A3A;
+  --fg:#F2F2F2; --muted:#9A9A9A; --faint:#5E5E5E; --accent:#4BFF8A; --on-accent:#000000; --hover:#151515;
+  --f:"Inter","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+.lbl{font-size:13px;font-weight:500;color:var(--muted)}
+
+header.top{display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.hudrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-weight:700;font-size:clamp(2rem,6vw,3rem);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{font-size:1.05rem;color:var(--muted);max-width:60ch;margin:0}
+.meter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.bar{flex:1 1 220px;max-width:420px;height:6px;border-radius:99px;background:var(--line);position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:99px;transition:width .4s ease}
+.meter b{font-variant-numeric:tabular-nums;font-weight:600}
+.sync{color:var(--faint)}
+
+.pillars{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{font:500 14px var(--f);border:1px solid var(--line-strong);background:transparent;color:var(--fg);padding:8px 14px;border-radius:99px;cursor:pointer;min-height:38px}
+.chip:hover{background:var(--hover)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+.list{display:grid;gap:8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+.goal{display:grid;gap:8px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:12px 14px;border-radius:12px;cursor:pointer;font:inherit}
+.goal:hover{background:var(--hover)}
+.goal[aria-current="true"]{border-color:var(--fg)}
+.goal .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.goal .t{font-weight:600;font-size:16px;line-height:1.25}
+.count{font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:4px;border-radius:99px;background:var(--line-strong)}
+.segs i.on{background:var(--accent)}
+
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);min-width:0}
+.back{display:none;font:500 14px var(--f);background:none;border:0;color:var(--muted);padding:8px 0;margin-bottom:8px;cursor:pointer;min-height:40px}
+.dhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.detail h2{font-weight:700;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin:10px 0 14px;text-wrap:balance}
+.dsegs{max-width:420px}
+.dsegs i{height:5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);margin-top:28px}
+.sh{margin:0 0 12px;display:flex;justify-content:space-between}
+.story p{font-size:1.04rem;line-height:1.7;margin:0 0 1em;max-width:62ch;color:#DCDCDC}
+.why{border-top:1px solid var(--line);padding-top:16px;margin:22px 0 0;font-size:1.12rem;font-weight:500;line-height:1.4;color:var(--fg)}
+.why .lbl{display:block;margin-bottom:6px}
+.tag{display:inline-block;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:13px;padding:4px 10px;border-radius:99px;margin-top:18px}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.step label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:10px 8px;border-radius:10px;cursor:pointer}
+.step label:hover{background:var(--hover)}
+.step input{position:absolute;opacity:0;width:1px;height:1px}
+.step .box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--faint);display:grid;place-items:center;margin-top:1px;transition:background .15s,border-color .15s}
+.step .box svg{width:13px;height:13px;opacity:0;stroke:var(--on-accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.step input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.step input:checked+.box svg{opacity:1}
+.step input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+.step .txt{font-size:15px;line-height:1.45}
+.step b{font-weight:500}
+.step .txt em{display:block;font-style:normal;color:var(--muted);font-size:13.5px;margin-top:2px}
+.step input:checked~.txt{color:var(--faint)}
+.step input:checked~.txt em{color:var(--faint)}
+.step input:checked~.txt b{text-decoration:line-through}
+.stepmeta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap}
+.nextbtn{font:600 14px var(--f);background:var(--fg);color:var(--bg);border:0;border-radius:99px;padding:10px 16px;cursor:pointer;min-height:42px}
+.nextbtn:hover{background:#FFFFFF}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer .motto{color:var(--fg);font-weight:600}
+
+@media (max-width:900px){ .cols{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr}
+  .list{position:static}
+  body.reading .list,body.reading .pillars{display:none}
+  body:not(.reading) .detail{display:none}
+  .back{display:inline-block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hudrow lbl"><span>Ray · Next two years</span><span>9 goals · 58 steps</span></div>
+    <h1>Keep Building</h1>
+    <p class="lede">Nine goals from the next two years of your life, Ray. Each one opens into the day it comes true and the steps that get you there. Tick them off as you go.</p>
+    <div class="meter">
+      <div class="bar" aria-hidden="true"><i id="allbar"></i></div>
+      <span><b id="allcount">0 of 0</b> <span class="lbl">steps done</span></span>
+      <span class="sync lbl" id="sync">Saving on this device</span>
+    </div>
+  </header>
+
+  <nav class="pillars" id="pillars" aria-label="Filter by area"></nav>
+
+  <div class="layout">
+    <div class="list" id="list" role="list"></div>
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </div>
+
+  <footer>
+    <span class="motto lbl">Film it. Build it. Sell it.</span>
+    <span class="lbl">Drawn from "Keep Building: Three chapters from Ray's next two years"</span>
+  </footer>
+</div>
+
+<script>
+const PILLARS = {
+  film:  {label:"Film it",  c:"var(--film)"},
+  build: {label:"Build it", c:"var(--build)"},
+  sell:  {label:"Sell it",  c:"var(--sell)"},
+  live:  {label:"Live it",  c:"var(--live)"}
+};
+
+const GOALS = [
+{
+  id:"farmer-series", pillar:"film", title:"The Farmer Series", src:"Chapters 1 and 3",
+  story:[
+    "It's nine o'clock and you're driving out past Dungog. Today it's a dairy farmer in her sixties whose family has worked the same land for four generations. The series you started back when you bought all that gear, unsure where it would go, has grown into something real. A regional food co-op sponsors it now, and a couple of episodes have been shown at local events.",
+    "The interview starts stiff, like they always do. You don't push. You ask about the oldest tree on the property, and suddenly she's telling you about her grandfather, the drought years, the morning she nearly sold everything. You just listen. Knowing when to stay quiet is the part no tool can do for you."
+  ],
+  why:"You still daydream about sitting across from someone weathered and honest and getting their story out of them. This is the video work that feels most like yours.",
+  steps:[
+    ["Write a one-page concept","Who the farmers are, why their stories matter, episode length, the look."],
+    ["Shortlist five Hunter farmers and make first contact",""],
+    ["Shoot a pilot episode with one farmer",""],
+    ["Practise listening like a great interviewer","Study interviews you admire. Practise leaving silence."],
+    ["Cut the pilot and show it to three honest people",""],
+    ["Pitch a regional food co-op or local sponsor","Bring the pilot and a clear ask."],
+    ["Line up a screening at a local event or market",""]
+  ]
+},
+{
+  id:"channel", pillar:"film", title:"Your Own Channel", src:"Chapters 1 and 2",
+  story:[
+    "That evening you set up the camera for your own channel. You used to freeze up talking to a lens. Now it's just like talking to a mate. Tonight's video is called \"The shop assistant who taught himself to build things,\" and you tell the truth in it: the flat days, the months you nearly gave up, and the moment you realised coding wasn't the opposite of storytelling.",
+    "People in the comments say you're easy to listen to, which still surprises you. Then someone writes that they stack shelves in Perth and started a course last week because of you. You read it twice."
+  ],
+  why:"Telling your story honestly could be the reason someone else starts theirs.",
+  steps:[
+    ["Film yourself talking for five minutes every week","Practice only. Nobody has to see these."],
+    ["Pick the channel's focus","Telling stories, building tools, and the road between them."],
+    ["Outline your first video in three points",""],
+    ["Publish video one, even if it feels rough",""],
+    ["Set a steady rhythm, like one video a fortnight",""],
+    ["Use a one-word pace prompt while filming","\"Slow\" on a card now, in the glasses later."],
+    ["Reply to comments and note what people ask",""]
+  ]
+},
+{
+  id:"build-time", pillar:"build", title:"Daily Build Time", src:"Chapter 1",
+  story:[
+    "Down at the cafe, the barista knows your order. You sit by the window with your laptop for forty minutes. This is your build time, every weekday, before the world gets loud.",
+    "This morning you're fixing a bug in the glasses app. Two years ago you couldn't have told anyone what a function was. Now you're just annoyed that one keeps returning the wrong thing, and you find it in ten minutes. It isn't hours of typing tiny brackets. It's a puzzle you get to solve, with AI doing the grunt work while you steer."
+  ],
+  why:"Coding lights up the part of your brain that loves systems, and it means you're never at the mercy of whatever tech comes next.",
+  steps:[
+    ["Block 40 minutes every weekday morning","Same place, same time, phone face down."],
+    ["Keep moving through the coding diploma, one module at a time",""],
+    ["Get solid on the basics","Functions, reading error messages, debugging."],
+    ["Use AI as a pair programmer, and understand each fix",""],
+    ["Finish one small project end to end each month",""],
+    ["Log what you built and learned in Obsidian",""]
+  ]
+},
+{
+  id:"glasses", pillar:"build", title:"The Glasses Toolkit", src:"Chapter 2",
+  story:[
+    "It started in the storeroom. Someone yells for the PLU on the Kent pumpkin, and instead of digging out the laminated sheet you tap the side of your G2s. The phone on your lanyard reads the tag, and there it is, small and green, floating under the box: Pumpkin, Kent: 4759. The first time it works you laugh out loud in the cool room on your own.",
+    "Then it grows. On shoots, your shot list sits at the edge of your vision and ticks itself off. Interview questions hover where only you can see them, and \"strong moment\" markers land in your timeline before you've left the paddock. Developers ask how you built it, a Queensland grocery chain wants their own version, and the company that makes the glasses features your PLU app as a community project."
+  ],
+  why:"You built a way to see the world with a bit of extra information over it, aimed at the problems right in front of you.",
+  hud:"Keep building.",
+  steps:[
+    ["Get the G2 dev setup running","Push a \"hello world\" line to the display."],
+    ["Build the PLU lookup","Phone camera on a lanyard reads the tag, glasses show the code."],
+    ["Add stock-rotation, display and on-floor notes",""],
+    ["Build a shot-list HUD that ticks off on shoots",""],
+    ["Add interview prompts and \"strong moment\" timestamps",""],
+    ["Share the PLU app with the developer community",""],
+    ["Set \"Keep building.\" in the corner of your view",""]
+  ]
+},
+{
+  id:"edit-workflow", pillar:"build", title:"The Edit Workflow", src:"Chapter 1",
+  story:[
+    "Back home you drop the farmer's footage into your workflow. A script you wrote sorts the clips, makes a transcript and flags the strongest moments. In an hour you've got a rough cut that would have taken a whole day a few years ago.",
+    "Then you do the part you love: the real edit. Finding the shape of her story, choosing which silence to keep, deciding where it ends. The machine makes it fast. You make it matter."
+  ],
+  why:"Every hour the script saves goes back into the part of the edit only you can do.",
+  steps:[
+    ["Write out your current edit process step by step","Circle the slow, boring parts."],
+    ["Script that sorts and renames clips automatically",""],
+    ["Auto-transcribe every interview",""],
+    ["Flag strong moments from the transcript and glasses markers",""],
+    ["Build a rough-cut timeline in Resolve automatically",""],
+    ["Time one job before and after","See how many hours you got back."]
+  ]
+},
+{
+  id:"training", pillar:"sell", title:"Training That Walks Next to You", src:"Chapters 1 and 2",
+  story:[
+    "On the drive home, the Harris Farm area manager calls. Same bloke who once offered you a week of lunches to teach the managers AI ads. Now he wants to roll your training system out to more stores.",
+    "It started as a handful of short videos of real staff showing how to rotate stock, handle a difficult customer and read a PLU code, with quizzes you coded yourself. New starters actually like it. Pair it with the glasses and they get gentle prompts on the job: \"This one goes cold.\" \"Check the use-by.\" You quote a proper price this time. The manager doesn't flinch."
+  ],
+  why:"The modules get people learning and the glasses help them on the floor. You were paid properly, in cash and not lunches.",
+  steps:[
+    ["List the five things every new starter struggles with",""],
+    ["Film short modules with real staff","Get their OK first."],
+    ["Code a simple quiz for each module",""],
+    ["Pilot it with new starters at your store and collect feedback",""],
+    ["Pair it with glasses prompts for on-the-job help",""],
+    ["Write a proposal with a real price",""],
+    ["Pitch more stores, then other grocers",""]
+  ]
+},
+{
+  id:"paid-properly", pillar:"sell", title:"Get Paid Properly", src:"Chapters 1 and 2",
+  story:[
+    "Quotes go out from Vive Creative at a rate that covers your time, your gear and your skill, and clients say yes. Nobody's paying you in lunches anymore.",
+    "The second-hand Mazda in the driveway was bought once the jobs actually needed it, not before. Video, code and training now sit under one roof, and each one makes the others easier to sell."
+  ],
+  why:"Getting paid what the work is worth is what keeps the whole thing running: the gear, the car, the time to build.",
+  steps:[
+    ["Work out your real day rate","Include editing, travel, gear wear and tax."],
+    ["Build a quote template with clear packages",""],
+    ["Quote at that rate every time","No lunches-for-work deals."],
+    ["Track hours and income for every job",""],
+    ["Put a share of each job into a gear and car fund","Buy when the work needs it, not before."],
+    ["Add a film-plus-build offer","Video, plus training or a small tool."]
+  ]
+},
+{
+  id:"routine", pillar:"live", title:"Body and Mornings", src:"Chapters 1 and 2",
+  story:[
+    "You wake before your alarm. The room's quiet, there's a strip of early light through the blinds, and you can hear the ocean if you listen for it. You lie there a minute without checking your phone. That rule stuck.",
+    "You pull on a shirt that fits properly now. You had to buy new ones last year, a strange little milestone. People used to guess you were twenty-five. Lately nobody's guessing. You look like someone who knows what they're doing, and most days you feel like it. At the gym your sets and weights show up mid-workout. Before bed you tick off the day and sleep early."
+  ],
+  why:"Energy in the morning is what makes build time, shoots and the channel possible.",
+  steps:[
+    ["No phone for the first part of the morning",""],
+    ["Keep a steady bedtime so you wake before the alarm",""],
+    ["Train on a set gym program three or four times a week",""],
+    ["Track every set and weight",""],
+    ["Eat to fuel the training",""],
+    ["Tick off the day in Obsidian before bed",""]
+  ]
+},
+{
+  id:"more-than-one", pillar:"live", title:"More Than One Thing", src:"Chapter 3",
+  story:[
+    "For years you were \"the video guy.\" Then the label started to feel tight. You asked yourself the hard question, whether coding was a safe room to hide in, and you didn't dodge it. What you found was that the two pull in the same direction.",
+    "So you stopped trying to be one thing. You're a videographer who codes, a storyteller who thinks in systems, someone who builds tools a whole store uses. You went back to the things that scared you: interviews, talking on camera, the technical stuff. The insecurity lost its grip and became another bug to work through. Scrolling old work one night, you find a photo of a younger you with a camera, a bit uncertain behind the eyes, and you feel proud of that guy. That guy kept going long enough for this version to show up."
+  ],
+  why:"A good attitude helps you see the solutions. Coding gives you the power to build them.",
+  steps:[
+    ["Catch the old loops and write the fact beside each one","\"I'm not good at interviews\" becomes \"interviews are a skill I'm practising.\""],
+    ["Keep doing what's lifting the fog","Routine, rest, and the support that's helping."],
+    ["Pick one scary skill each month and practise it on purpose",""],
+    ["Learn one technical camera or audio topic at a time",""],
+    ["Each week, note one problem and ask: could I make something for that?",""],
+    ["Introduce yourself as both: a videographer who builds tools",""]
+  ]
+}
+];
+
+/* ---------- state ---------- */
+let done = {};           // stepKey -> true
+let filter = "all";
+let current = null;
+const LS_KEY = "keep-building-progress-v1";
+const syncEl = document.getElementById("sync");
+
+function lsRead(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{}; }catch(e){ return {}; } }
+function lsWrite(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(done)); }catch(e){} }
+done = lsRead();
+
+const key = (g,i)=> g.id+"."+i;
+const goalDone = g => g.steps.reduce((n,_,i)=> n + (done[key(g,i)]?1:0), 0);
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- render ---------- */
+function segs(g,cls){
+  return `<span class="segs ${cls||""}" aria-hidden="true">${g.steps.map((_,i)=>`<i class="${done[key(g,i)]?"on":""}"></i>`).join("")}</span>`;
+}
+function renderPillars(){
+  const el=document.getElementById("pillars");
+  const opts=[["all","All nine"],...Object.entries(PILLARS).map(([k,v])=>[k,v.label])];
+  el.innerHTML=opts.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${esc(l)}</button>`).join("");
+}
+function renderList(){
+  const el=document.getElementById("list");
+  el.innerHTML=GOALS.filter(g=>filter==="all"||g.pillar===filter).map(g=>{
+    const p=PILLARS[g.pillar], d=goalDone(g), n=g.steps.length;
+    return `<button class="goal" role="listitem" data-id="${g.id}" aria-current="${current===g.id}">
+      <span class="head"><span class="p lbl">${esc(p.label)}</span><span class="count lbl">${d}/${n}</span></span>
+      <span class="t">${esc(g.title)}</span>
+      ${segs(g)}</button>`;
+  }).join("");
+}
+function renderTotals(){
+  const total=GOALS.reduce((n,g)=>n+g.steps.length,0);
+  const d=GOALS.reduce((n,g)=>n+goalDone(g),0);
+  document.getElementById("allcount").textContent=`${d} of ${total}`;
+  document.getElementById("allbar").style.width=(100*d/total)+"%";
+}
+function renderDetail(){
+  const g=GOALS.find(x=>x.id===current)||GOALS[0];
+  const p=PILLARS[g.pillar], d=goalDone(g), n=g.steps.length;
+  const idx=GOALS.indexOf(g), next=GOALS[(idx+1)%GOALS.length];
+  const check='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
+  document.getElementById("detail").innerHTML=`
+    <button class="back" id="back">&larr; All goals</button>
+    <div class="dhead lbl"><span>${esc(p.label)} · Goal ${idx+1}/${GOALS.length}</span><span>${esc(g.src)}</span></div>
+    <h2>${esc(g.title)}</h2>
+    ${segs(g,"dsegs")}
+    <div class="cols">
+      <section class="story">
+        <h3 class="sh lbl"><span>The day it comes true</span></h3>
+        ${g.story.map(t=>`<p>${esc(t)}</p>`).join("")}
+        <blockquote class="why"><span class="lbl">Why you're doing it</span>&ldquo;${esc(g.why)}&rdquo;</blockquote>
+        ${g.hud?`<span class="tag">${esc(g.hud)}</span>`:""}
+      </section>
+      <section class="steps">
+        <h3 class="sh lbl"><span>Steps to get there</span><span style="font-variant-numeric:tabular-nums">${d}/${n}</span></h3>
+        <ol>${g.steps.map((s,i)=>`<li class="step"><label>
+          <input type="checkbox" id="s-${key(g,i)}" data-k="${key(g,i)}" ${done[key(g,i)]?"checked":""}>
+          <span class="box">${check}</span>
+          <span class="txt"><b>${esc(s[0])}</b>${s[1]?`<em>${esc(s[1])}</em>`:""}</span>
+        </label></li>`).join("")}</ol>
+        <div class="stepmeta">
+          <span>${d===n?`<span class="tag" style="margin:0">Goal done · Keep building</span>`:""}</span>
+          <button class="nextbtn" data-id="${next.id}">Next: ${esc(next.title)} &rarr;</button>
+        </div>
+      </section>
+    </div>`;
+}
+function renderAll(){ renderPillars(); renderList(); renderDetail(); renderTotals(); }
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.replace(/^#/,"");
+  const g=GOALS.find(x=>x.id===h);
+  current = g ? g.id : (current || GOALS[0].id);
+  document.body.classList.toggle("reading", !!g);
+  renderList(); renderDetail();
+}
+function openGoal(id){
+  if(location.hash==="#"+id){ route(); } else { location.hash=id; }
+  if(window.innerWidth<=760) window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+document.addEventListener("click",e=>{
+  const chip=e.target.closest(".chip");
+  if(chip){ filter=chip.dataset.f; renderPillars(); renderList(); return; }
+  const goal=e.target.closest(".goal, .nextbtn");
+  if(goal){ openGoal(goal.dataset.id); return; }
+  if(e.target.closest("#back")){
+    document.body.classList.remove("reading");
+    history.replaceState(null,"",location.pathname+location.search);
+    window.scrollTo(0,0);
+  }
+});
+document.addEventListener("change",e=>{
+  const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
+  if(e.target.checked) done[k]=true; else delete done[k];
+  lsWrite(); renderList(); renderTotals();
+  // refresh counts in the open detail without losing focus
+  const id=e.target.id; renderDetail(); const el=document.getElementById(id); if(el) el.focus();
+  queueSave();
+});
+
+/* ---------- sync across devices (db, private per viewer) ---------- */
+let ref=null, saving=false, pending=false, saveTimer=null;
+function queueSave(){ if(!ref) return; clearTimeout(saveTimer); saveTimer=setTimeout(save,500); }
+async function save(){
+  if(!ref) return;
+  if(saving){ pending=true; return; }
+  saving=true; syncEl.textContent="Saving…";
+  try{ await ref.set({done:{...done}, updatedAt:new Date().toISOString()}); syncEl.textContent="Synced to your account"; }
+  catch(err){ syncEl.textContent="Couldn't sync. Saved on this device."; if(err&&err.code==="invalid_argument") ref=null; }
+  saving=false;
+  if(pending){ pending=false; save(); }
+}
+(async()=>{
+  try{
+    if(!window.claude||!claude.use) return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user) return;
+    const uid=await user.id(); if(!uid) return;
+    ref=db.doc("data/users/"+uid+"/progress");
+    syncEl.textContent="Connecting…";
+    const timer=setTimeout(()=>{ syncEl.textContent="Can't reach sync yet. Saved on this device."; },10000);
+    let first=true;
+    ref.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache) clearTimeout(timer);
+      if(snap.metadata.hasPendingWrites) return;
+      const remote=snap.exists?((snap.data()||{}).done||{}):null;
+      if(remote){
+        done={...remote}; lsWrite();
+        renderList(); renderTotals();
+        const a=document.activeElement&&document.activeElement.id; renderDetail(); if(a){const el=document.getElementById(a); if(el) el.focus();}
+      } else if(first && Object.keys(done).length){ save(); }
+      if(!snap.metadata.fromCache){ syncEl.textContent="Synced to your account"; first=false; }
+    },()=>{ clearTimeout(timer); syncEl.textContent="Sync paused. Saved on this device."; });
+  }catch(e){}
+})();
+
+route(); renderPillars(); renderTotals();
+</script>
+
+</body>
+</html>
